@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noche de Karaoke</title>
+<meta name="theme-color" content="#1a0f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Un escenario: telón de terciopelo, focos dorados y letras de marquesina. Diseño oscuro a propósito. */
+:root{
+  --velvet:#1a0f1f; --velvet-2:#2a1631; --panel:#241429; --panel-2:#2f1b36; --line:rgba(255,232,200,.14); --line-2:rgba(255,232,200,.28);
+  --ink:#fbeedd; --muted:#c7b2b5; --dim:#8f7a86;
+  --bulb:#ffc857; --bulb-ink:#2a1606; --rose:#ff5d73; --mint:#5fd3a5; --sky:#7fb7ff;
+  --display:"Bungee","Impact","Arial Black",sans-serif; --body:"Rubik","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;background:#1a0f1f}
+body{margin:0;min-height:100%;background:var(--velvet);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 14px,rgba(255,255,255,.015) 14px 28px),radial-gradient(ellipse at 50% -10%,rgba(255,200,87,.22),transparent 60%);
+  background-attachment:fixed;
+  padding:calc(.8rem + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(2rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.marquee{font-family:var(--display);font-size:1.5rem;letter-spacing:.02em;color:var(--bulb);text-shadow:0 0 12px rgba(255,200,87,.55)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,7vw,4rem);line-height:1;margin:0 0 .8rem;color:var(--bulb);text-shadow:0 0 18px rgba(255,200,87,.5);text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:0 0 .7rem;letter-spacing:.02em}
+p{margin:0 0 .7rem}
+.muted{color:var(--muted)} .small{font-size:.88rem} .dim{color:var(--dim)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.host{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:860px){.g2,.host{grid-template-columns:1fr}}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.btn{white-space:nowrap;border:1px solid var(--line-2);background:var(--panel-2);padding:.65rem 1rem;border-radius:10px;font-weight:600;line-height:1.1}
+.btn:hover{border-color:var(--bulb)}
+.btn.main{background:var(--bulb);color:var(--bulb-ink);border-color:transparent}
+.btn.rose{background:var(--rose);color:#fff;border-color:transparent}
+.btn.sm{padding:.4rem .7rem;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:default}
+.in{width:100%;min-width:0;border:1px solid var(--line-2);background:rgba(0,0,0,.3);border-radius:10px;padding:.65rem .8rem}
+.in.code{font-family:var(--display);font-size:1.8rem;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+label.lab{display:block;font-weight:600;font-size:.9rem;margin-bottom:.3rem}
+.err{color:#ff9aa8;min-height:1.3em;font-size:.92rem}
+.door{display:flex;flex-direction:column;gap:.5rem;text-align:left;border:1px solid var(--line);background:var(--panel);padding:1.2rem;border-radius:14px}
+.door:hover{border-color:var(--bulb)}
+.door b{font-family:var(--display);font-weight:400;font-size:1.3rem;color:var(--bulb)}
+.door span{color:var(--muted)}
+
+/* sala */
+.code{font-family:var(--display);font-size:clamp(2.4rem,6vw,3.6rem);color:var(--bulb);letter-spacing:.18em;line-height:1;text-shadow:0 0 16px rgba(255,200,87,.5)}
+.qr{background:#fff;border-radius:10px;padding:.4rem;width:150px;height:150px;flex:none;display:flex;align-items:center;justify-content:center;color:#333;font-size:.8rem;text-align:center}
+.qr svg{width:100%;height:100%}
+.link{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.status{display:inline-flex;align-items:center;gap:.4rem;font-size:.88rem;color:var(--muted)}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.dot.wait{background:var(--bulb)}
+.dot.off{background:var(--rose)}
+
+/* micrófonos */
+.mics{display:grid;gap:.6rem}
+.mic{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.4rem .8rem;align-items:center;border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:.7rem .8rem}
+.mic .av{width:2.4rem;height:2.4rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);background:var(--velvet-2);border:2px solid var(--line-2)}
+.mic.live .av{border-color:var(--mint)}
+.mic.muted .av{border-color:var(--rose)}
+.mic .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mic .ctl{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem;align-items:center}
+.meter{height:.55rem;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--bulb) 70%,var(--rose));transition:width .06s linear}
+input[type=range]{width:100%;accent-color:var(--bulb)}
+.fx{display:grid;grid-template-columns:7rem minmax(0,1fr) 3rem;gap:.5rem;align-items:center;margin-bottom:.5rem}
+.fx output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.fxpick{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{border:1px solid var(--line-2);background:rgba(0,0,0,.25);border-radius:999px;padding:.3rem .7rem;font-size:.85rem;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--bulb);color:var(--bulb-ink);border-color:transparent}
+.fxmore summary{color:var(--muted);margin:.2rem 0 .5rem}
+.fxmore .fx{grid-template-columns:4.5rem minmax(0,1fr) 3rem}
+.empty{border:1px dashed var(--line-2);border-radius:12px;padding:1.2rem;text-align:center;color:var(--muted)}
+
+/* pista */
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;max-width:100%}
+.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player .ph{display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--muted)}
+.queue{display:grid;gap:.35rem;margin-top:.6rem}
+.q{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.45rem .55rem;border-radius:10px;background:var(--panel-2)}
+.q .n{font-family:var(--display);color:var(--bulb);text-align:center}
+.q .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .by{font-size:.8rem;color:var(--dim)}
+.tip{background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.3);border-radius:12px;padding:.8rem 1rem;font-size:.92rem}
+.tip b{color:var(--bulb)}
+details summary{cursor:pointer;font-weight:600}
+
+/* modo micrófono */
+.phone{max-width:30rem;margin:0 auto}
+.bigmic{width:min(70vw,15rem);aspect-ratio:1;border-radius:50%;border:0;margin:.6rem auto 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;
+  background:radial-gradient(circle at 35% 30%,#7af0c2,#2e9b74);color:#062217;font-weight:700;box-shadow:0 0 0 8px rgba(95,211,165,.15),0 0 40px rgba(95,211,165,.35)}
+.bigmic svg{width:38%;height:auto}
+.bigmic.off{background:radial-gradient(circle at 35% 30%,#ff8a99,#c43a50);color:#2a0710;box-shadow:0 0 0 8px rgba(255,93,115,.15),0 0 40px rgba(255,93,115,.3)}
+.bigmic span{font-size:1.05rem}
+.check{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem 0;border-top:1px solid var(--line)}
+.check input{width:1.2rem;height:1.2rem;accent-color:var(--bulb);margin-top:.15rem;flex:none}
+.now{font-size:.95rem;padding:.6rem .8rem;border-radius:10px;background:var(--panel-2)}
+#toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--velvet);padding:.65rem 1rem;border-radius:10px;font-weight:600;z-index:50;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let toastT;
+function toast(m, ms = 3200) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
+const PREFIJO = 'noche-karaoke-sala-';
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const nuevoCodigo = () => Array.from({ length: 4 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
+/* Efectos de voz: cada preset fija reverb, eco, tono (semitonos), color y robot */
+const PRESETS = {
+  natural:  { n: 'Natural',  reverb: 12, eco: 0,  tono: 0,  color: 'normal',    robot: false },
+  estudio:  { n: 'Estudio',  reverb: 22, eco: 0,  tono: 0,  color: 'brillante', robot: false },
+  estadio:  { n: 'Estadio',  reverb: 70, eco: 18, tono: 0,  color: 'normal',    robot: false },
+  eco:      { n: 'Eco',      reverb: 15, eco: 60, tono: 0,  color: 'normal',    robot: false },
+  radio:    { n: 'Radio',    reverb: 5,  eco: 0,  tono: 0,  color: 'radio',     robot: false },
+  robot:    { n: 'Robot',    reverb: 10, eco: 10, tono: 0,  color: 'brillante', robot: true },
+  ardilla:  { n: 'Ardilla',  reverb: 10, eco: 0,  tono: 7,  color: 'brillante', robot: false },
+  monstruo: { n: 'Monstruo', reverb: 35, eco: 0,  tono: -6, color: 'oscuro',    robot: false }
+};
+const COLORES = { normal: 'Normal', brillante: 'Brillante', radio: 'Radio vieja', oscuro: 'Oscuro' };
+const efectoDe = k => ({ preset: k, ...PRESETS[k] });
+const nombreEfecto = e => e.preset === 'custom' ? 'Personalizado' : (PRESETS[e.preset] || PRESETS.natural).n;
+const WORKLET = `class TonoProc extends AudioWorkletProcessor{
+  static get parameterDescriptors(){return[{name:'ratio',defaultValue:1,minValue:.25,maxValue:4}]}
+  constructor(){super();this.N=8192;this.b=new Float32Array(this.N);this.w=0;this.g=Math.round(sampleRate*.045);this.f=0}
+  leer(d){let p=this.w-d;while(p<0)p+=this.N;const i=Math.floor(p),fr=p-i,a=this.b[i%this.N],c=this.b[(i+1)%this.N];return a+(c-a)*fr}
+  process(ins,outs,pr){const inp=ins[0]&&ins[0][0],out=outs[0];if(!out||!out[0])return true;const o=out[0],r=pr.ratio[0];
+    if(!inp){o.fill(0)}else{for(let i=0;i<o.length;i++){this.b[this.w]=inp[i];
+      if(Math.abs(r-1)<.001){o[i]=inp[i]}else{const f1=this.f,f2=(this.f+.5)%1,w1=1-Math.abs(2*f1-1),w2=1-Math.abs(2*f2-1);
+        o[i]=this.leer(f1*this.g+1)*w1+this.leer(f2*this.g+1)*w2;this.f+=(1-r)/this.g;this.f-=Math.floor(this.f)}
+      this.w=(this.w+1)%this.N}}
+    for(let c=1;c<out.length;c++)out[c].set(o);return true}}
+registerProcessor('tono-karaoke',TonoProc);`;
+const MIC_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.91V20H8.5a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2H13v-2.59a6 6 0 0 0 5-5.91Z"/></svg>';
+const MIC_OFF_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.3 2.3a1 1 0 0 0-1.4 1.4l18.4 18.4a1 1 0 0 0 1.4-1.4l-4.2-4.2A6 6 0 0 0 18 11.5a1 1 0 1 0-2 0c0 .8-.2 1.5-.6 2.1l-1.1-1.1c.1-.3.2-.7.2-1V5.5a3.5 3.5 0 0 0-6.9-.9L3.3 2.3ZM8.5 9.8V11.5a3.5 3.5 0 0 0 4.4 3.4l-4.4-4.4v-.7ZM7.1 15.6A6 6 0 0 0 11 17.4V20H8.5a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2H13v-2.6c.6-.1 1.1-.3 1.6-.5l-1.5-1.5a4 4 0 0 1-4.6-1.2l-1.4 1.4Z"/></svg>';
+
+if (!window.isSecureContext) document.addEventListener('DOMContentLoaded', () => toast('Abre la página con https (por ejemplo, desde GitHub Pages). Sin https el micrófono no funciona.', 8000));
+let wake = null;
+async function mantenerPantalla() { try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (Host.peer || Mic.peer)) mantenerPantalla(); });
+function peerListo() {
+  if (window.Peer) return true;
+  toast('No se pudo cargar la conexión entre dispositivos. Revisa tu internet y recarga la página.', 6000);
+  return false;
+}
+const ERRORES_PEER = {
+  'peer-unavailable': 'No hay ninguna sala abierta con ese código. Revisa las letras.',
+  'network': 'Se perdió la conexión con el servidor de enlace. Revisa tu internet.',
+  'server-error': 'El servidor de enlace no responde. Inténtalo en un momento.',
+  'socket-error': 'Se perdió la conexión con el servidor de enlace.',
+  'browser-incompatible': 'Este navegador no puede conectarse. Usa Chrome o Safari actualizados.',
+  'webrtc': 'No se pudo establecer el audio entre los dispositivos. Asegúrate de que estén en la misma red Wi‑Fi.'
+};
+
+/* =========================================================
+   PANTALLA PRINCIPAL
+   ========================================================= */
+const Host = {
+  peer: null, code: null, ctx: null, nodes: null, mics: new Map(), queue: [], current: null, player: null, ytReady: false, ytWanted: false,
+  fx: { voz: 100, pista: 70 }, tonoOk: false,
+  async iniciar() {
+    if (!peerListo()) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+      await this.ctx.resume();
+    } catch (e) { toast('Este navegador no permite mezclar audio.'); return; }
+    this.armarMezcla();
+    try { if (this.ctx.audioWorklet) { await this.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))); this.tonoOk = true; } } catch (e) { this.tonoOk = false; }
+    this.abrirSala(ls.get('karaoke-codigo') || nuevoCodigo());
+    mantenerPantalla();
+    render();
+  },
+  armarMezcla() {
+    const c = this.ctx;
+    const bus = c.createGain(), voz = c.createGain(), revIn = c.createGain(), ecoIn = c.createGain();
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .2;
+    const conv = c.createConvolver(); conv.buffer = this.impulso(2.4, 2.4);
+    const delay = c.createDelay(1); delay.delayTime.value = .3;
+    const fb = c.createGain(); fb.gain.value = .38;
+    const ecoTono = c.createBiquadFilter(); ecoTono.type = 'lowpass'; ecoTono.frequency.value = 3500;
+    bus.connect(voz);
+    revIn.connect(conv); conv.connect(voz);
+    ecoIn.connect(delay); delay.connect(ecoTono); ecoTono.connect(fb); fb.connect(delay); ecoTono.connect(voz);
+    voz.connect(comp); comp.connect(c.destination);
+    this.nodes = { bus, voz, revIn, ecoIn };
+    this.aplicarFx();
+  },
+  impulso(seg, caida) {
+    const c = this.ctx, n = Math.floor(c.sampleRate * seg), b = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, caida); }
+    return b;
+  },
+  aplicarFx() {
+    if (!this.nodes) return;
+    const t = this.ctx.currentTime, f = this.fx;
+    this.nodes.voz.gain.setTargetAtTime(f.voz / 100, t, .03);
+    if (this.player && this.ytReady && this.player.setVolume) this.player.setVolume(f.pista);
+  },
+  abrirSala(code) {
+    this.code = code; ls.set('karaoke-codigo', code);
+    const peer = new Peer(PREFIJO + code, { debug: 0 });
+    this.peer = peer;
+    this.estado = 'conectando';
+    peer.on('open', () => { this.estado = 'lista'; render(); });
+    peer.on('error', e => {
+      if (e.type === 'unavailable-id') { peer.destroy(); this.abrirSala(nuevoCodigo()); return; }
+      this.estado = 'error'; toast(ERRORES_PEER[e.type] || 'Hubo un problema con la conexión.'); render();
+    });
+    peer.on('disconnected', () => { this.estado = 'reconectando'; render(); setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 1500); });
+    peer.on('connection', conn => this.datos(conn));
+    peer.on('call', call => this.llamada(call));
+  },
+  nuevaSala() {
+    for (const id of [...this.mics.keys()]) this.quitar(id, true);
+    if (this.peer) this.peer.destroy();
+    this.abrirSala(nuevoCodigo()); render();
+  },
+  mic(id) {
+    let m = this.mics.get(id);
+    if (!m) { m = { id, nombre: 'Micrófono', silenciado: false, vol: 100, nivel: 0, conn: null, call: null, stream: null, nodos: null, efecto: efectoDe('natural') }; this.mics.set(id, m); }
+    return m;
+  },
+  datos(conn) {
+    const m = this.mic(conn.peer); m.conn = conn;
+    conn.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'hola') {
+        m.nombre = String(d.nombre || 'Micrófono').slice(0, 24); m.silenciado = !!d.silenciado;
+        try { const g = JSON.parse(ls.get('karaoke-efecto-' + m.nombre.toLowerCase()) || 'null'); if (g && g.preset) m.efecto = { ...efectoDe('natural'), ...g }; } catch (e) {}
+        this.aplicarEfecto(m); this.enviarEstado(m); renderMics();
+      }
+      if (d.t === 'efecto' && (PRESETS[d.preset])) { this.cambiarEfecto(m.id, efectoDe(d.preset), true); }
+      if (d.t === 'silencio') { m.silenciado = !!d.v; renderMics(); }
+      if (d.t === 'cancion') { const id = ytId(d.url); if (id) { this.agregar(id, m.nombre); conn.send({ t: 'aviso', texto: 'Tu canción quedó en la lista.' }); } else conn.send({ t: 'aviso', texto: 'Ese enlace no parece de YouTube.' }); }
+    });
+    conn.on('close', () => this.quitar(conn.peer));
+    conn.on('error', () => {});
+  },
+  llamada(call) {
+    const m = this.mic(call.peer); m.call = call;
+    call.answer();
+    call.on('stream', s => this.conectarAudio(m, s));
+    call.on('close', () => this.quitar(call.peer));
+    call.on('error', () => {});
+  },
+  conectarAudio(m, stream) {
+    if (m.nodos) { try { m.nodos.src.disconnect(); } catch (e) {} }
+    m.stream = stream;
+    // Chrome necesita reproducir el flujo remoto en un elemento (silenciado) para que llegue audio a la mezcla.
+    const el = new Audio(); el.muted = true; el.srcObject = stream; el.play().catch(() => {});
+    const c = this.ctx;
+    const src = c.createMediaStreamSource(stream);
+    const g = c.createGain(); g.gain.value = m.vol / 100;
+    const hp = c.createBiquadFilter(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+    let tono = null;
+    if (this.tonoOk) { try { tono = new AudioWorkletNode(c, 'tono-karaoke', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] }); } catch (e) { tono = null; } }
+    const pre = c.createGain();
+    const seco = c.createGain(), robot = c.createGain(), osc = c.createOscillator(), salida = c.createGain();
+    robot.gain.value = 0; osc.type = 'sine'; osc.frequency.value = 55; osc.connect(robot.gain); osc.start();
+    const revS = c.createGain(), ecoS = c.createGain(), an = c.createAnalyser(); an.fftSize = 512;
+    src.connect(g); g.connect(hp); hp.connect(f1); f1.connect(f2);
+    if (tono) { f2.connect(tono); tono.connect(pre); } else f2.connect(pre);
+    pre.connect(seco); pre.connect(robot); seco.connect(salida); robot.connect(salida);
+    salida.connect(an); salida.connect(this.nodes.bus); salida.connect(revS); revS.connect(this.nodes.revIn); salida.connect(ecoS); ecoS.connect(this.nodes.ecoIn);
+    m.nodos = { el, src, g, hp, f1, f2, tono, seco, robot, osc, salida, revS, ecoS, an, buf: new Float32Array(an.fftSize) };
+    this.aplicarEfecto(m);
+    renderMics();
+    toast((m.nombre || 'Un micrófono') + ' se conectó.');
+  },
+  quitar(id, silencioso) {
+    const m = this.mics.get(id); if (!m) return;
+    this.mics.delete(id);
+    if (m.nodos) { try { m.nodos.src.disconnect(); m.nodos.g.disconnect(); m.nodos.salida.disconnect(); m.nodos.osc.stop(); } catch (e) {} m.nodos.el.srcObject = null; }
+    try { m.call && m.call.close(); } catch (e) {}
+    try { m.conn && m.conn.close(); } catch (e) {}
+    if (!silencioso) toast((m.nombre || 'Un micrófono') + ' se desconectó.');
+    renderMics();
+  },
+  expulsar(id) { const m = this.mics.get(id); if (m && m.conn && m.conn.open) { try { m.conn.send({ t: 'expulsado' }); } catch (e) {} } setTimeout(() => this.quitar(id), 300); },
+  aplicarEfecto(m) {
+    const n = m.nodos; if (!n) return;
+    const e = m.efecto, t = this.ctx.currentTime, set = (prm, v) => prm.setTargetAtTime(v, t, .02);
+    const tipo = (f, ty) => { if (f.type !== ty) f.type = ty; };
+    n.hp.type = 'highpass'; set(n.hp.frequency, e.color === 'radio' ? 450 : e.color === 'oscuro' ? 60 : 90); n.hp.Q.value = .7;
+    if (e.color === 'radio') { tipo(n.f1, 'lowpass'); set(n.f1.frequency, 3200); n.f1.Q.value = 1; tipo(n.f2, 'peaking'); set(n.f2.frequency, 1500); set(n.f2.gain, 8); n.f2.Q.value = 1; }
+    else if (e.color === 'brillante') { tipo(n.f1, 'peaking'); set(n.f1.frequency, 3200); set(n.f1.gain, 4); n.f1.Q.value = .9; tipo(n.f2, 'highshelf'); set(n.f2.frequency, 8000); set(n.f2.gain, 5); }
+    else if (e.color === 'oscuro') { tipo(n.f1, 'lowshelf'); set(n.f1.frequency, 220); set(n.f1.gain, 5); tipo(n.f2, 'highshelf'); set(n.f2.frequency, 3500); set(n.f2.gain, -10); }
+    else { tipo(n.f1, 'peaking'); set(n.f1.frequency, 3000); set(n.f1.gain, 0); tipo(n.f2, 'highshelf'); set(n.f2.frequency, 8000); set(n.f2.gain, 0); }
+    if (n.tono) set(n.tono.parameters.get('ratio'), Math.pow(2, (Number(e.tono) || 0) / 12));
+    set(n.seco.gain, e.robot ? 0 : 1);
+    n.robot.gain.cancelScheduledValues(t); n.robot.gain.value = 0;
+    n.robotOn = !!e.robot;
+    // el oscilador modula la ganancia del camino robot; si no hay robot, se desconecta de él
+    try { n.osc.disconnect(); } catch (x) {}
+    if (e.robot) n.osc.connect(n.robot.gain);
+    set(n.revS.gain, e.reverb / 100 * .9);
+    set(n.ecoS.gain, e.eco / 100 * .7);
+  },
+  cambiarEfecto(id, efecto, desdeCelular, sinRender) {
+    const m = this.mics.get(id); if (!m) return;
+    m.efecto = { ...m.efecto, ...efecto };
+    this.aplicarEfecto(m);
+    ls.set('karaoke-efecto-' + (m.nombre || '').toLowerCase(), JSON.stringify(m.efecto));
+    if (m.conn && m.conn.open) { try { m.conn.send({ t: 'efecto', preset: m.efecto.preset }); } catch (e) {} }
+    if (desdeCelular) toast(m.nombre + ' cambió su voz a ' + nombreEfecto(m.efecto) + '.');
+    if (!sinRender) renderMics();
+  },
+  volumen(id, v) { const m = this.mics.get(id); if (!m) return; m.vol = v; if (m.nodos) m.nodos.g.gain.setTargetAtTime(v / 100, this.ctx.currentTime, .03); },
+  enviarEstado(m) {
+    const cur = this.current;
+    const msg = { t: 'estado', sonando: cur ? cur.titulo : null, cola: this.queue.length };
+    const lista = m ? [m] : [...this.mics.values()];
+    for (const x of lista) if (x.conn && x.conn.open) { try { x.conn.send(msg); } catch (e) {} }
+  },
+  medir() {
+    for (const m of this.mics.values()) {
+      if (!m.nodos) continue;
+      m.nodos.an.getFloatTimeDomainData(m.nodos.buf);
+      let s = 0; for (const v of m.nodos.buf) s += v * v;
+      const rms = Math.sqrt(s / m.nodos.buf.length);
+      m.nivel = Math.max(m.nivel * .82, Math.min(1, rms * 4));
+      const el = document.querySelector(`[data-meter="${CSS.escape(m.id)}"]`);
+      if (el) el.style.width = (m.nivel * 100).toFixed(1) + '%';
+    }
+    requestAnimationFrame(() => this.medir());
+  },
+  /* ---------- pista de YouTube ---------- */
+  cargarYT() {
+    if (this.ytWanted) return; this.ytWanted = true;
+    window.onYouTubeIframeAPIReady = () => this.crearPlayer();
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => toast('No se pudo cargar el reproductor de YouTube. Puedes usar la pista desde otra pestaña.', 6000);
+    document.head.appendChild(s);
+  },
+  crearPlayer() {
+    const box = $('#yt'); if (!box || this.player) return;
+    box.innerHTML = '<div id="ytInner"></div>';
+    this.player = new YT.Player('ytInner', {
+      width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: () => { this.ytReady = true; this.aplicarFx(); if (this.current) this.player.loadVideoById(this.current.id); },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.ENDED) this.siguiente();
+          if (e.data === YT.PlayerState.PLAYING && this.current && !this.current.tituloOk) {
+            const d = this.player.getVideoData && this.player.getVideoData();
+            if (d && d.title) { this.current.titulo = d.title; this.current.tituloOk = true; renderPista(); this.enviarEstado(); }
+          }
+        },
+        onError: e => { toast(e.data === 101 || e.data === 150 ? 'Ese video no permite reproducirse fuera de YouTube. Ábrelo en otra pestaña o elige otra versión.' : 'No se pudo reproducir ese video.', 6000); }
+      }
+    });
+  },
+  agregar(id, por, ya) {
+    const item = { id, titulo: 'Video ' + id, por: por || null, tituloOk: false };
+    fetchTitulo(item);
+    if (ya || !this.current) { this.current = item; this.reproducir(); }
+    else { this.queue.push(item); toast('Agregada a la lista' + (por ? ' por ' + por : '') + '.'); }
+    renderPista(); this.enviarEstado();
+  },
+  reproducir() {
+    this.cargarYT();
+    if (this.player && this.ytReady) this.player.loadVideoById(this.current.id);
+  },
+  siguiente() {
+    this.current = this.queue.shift() || null;
+    if (this.current) this.reproducir(); else if (this.player && this.ytReady) this.player.stopVideo();
+    renderPista(); this.enviarEstado();
+  }
+};
+function ytId(url) {
+  const s = String(url || '').trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    if (/youtu\.be$/.test(u.hostname)) return u.pathname.slice(1, 12) || null;
+    if (/youtube\.com$/.test(u.hostname.replace(/^www\.|^m\.|^music\./, ''))) {
+      if (u.searchParams.get('v')) return u.searchParams.get('v').slice(0, 11);
+      const m = u.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/); if (m) return m[2];
+    }
+  } catch (e) {}
+  return null;
+}
+async function fetchTitulo(item) {
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + item.id));
+    if (!r.ok) return; const d = await r.json();
+    if (d.title) { item.titulo = d.title; item.tituloOk = true; renderPista(); Host.enviarEstado(); }
+  } catch (e) {}
+}
+
+/* =========================================================
+   CELULAR COMO MICRÓFONO
+   ========================================================= */
+const Mic = {
+  peer: null, conn: null, call: null, stream: null, code: null, nombre: '', estado: 'inicio', silenciado: false,
+  miEfecto: 'natural', eco: ls.get('karaoke-eco') !== '0', ruido: ls.get('karaoke-ruido') !== '0', sonando: null, nivel: 0, an: null, ctx: null, intento: 0,
+  constraints() { return { audio: { echoCancellation: this.eco, noiseSuppression: this.ruido, autoGainControl: true, channelCount: 1, latency: 0 }, video: false }; },
+  async conectar(code, nombre) {
+    if (!peerListo()) return;
+    this.code = code; this.nombre = nombre; ls.set('karaoke-nombre', nombre);
+    this.estado = 'permiso'; render();
+    try { this.stream = await navigator.mediaDevices.getUserMedia(this.constraints()); }
+    catch (e) {
+      this.estado = 'inicio'; render();
+      toast(!window.isSecureContext ? 'El micrófono solo funciona si la página se abre con https.' : e && e.name === 'NotAllowedError' ? 'Necesitas permitir el micrófono. Toca el candado de la barra de direcciones y actívalo.' : 'No se encontró un micrófono en este dispositivo.', 6000);
+      return;
+    }
+    this.medidor();
+    this.enlazar();
+    mantenerPantalla();
+  },
+  enlazar() {
+    this.estado = 'conectando'; render();
+    if (this.peer) { try { this.peer.destroy(); } catch (e) {} }
+    const peer = new Peer({ debug: 0 }); this.peer = peer;
+    peer.on('open', () => {
+      const conn = peer.connect(PREFIJO + this.code, { reliable: true }); this.conn = conn;
+      conn.on('open', () => { conn.send({ t: 'hola', nombre: this.nombre, silenciado: this.silenciado }); });
+      conn.on('data', d => this.recibir(d));
+      conn.on('close', () => this.perdido());
+      const call = peer.call(PREFIJO + this.code, this.stream); this.call = call;
+      call.on('error', () => {});
+      call.on('close', () => this.perdido());
+      const vigila = setInterval(() => {
+        if (!this.call || this.call !== call) return clearInterval(vigila);
+        const st = call.peerConnection && call.peerConnection.connectionState;
+        if (st === 'connected' && this.estado !== 'conectado') { this.estado = 'conectado'; this.intento = 0; render(); }
+        if (st === 'failed') { clearInterval(vigila); toast(ERRORES_PEER.webrtc, 6000); this.perdido(); }
+      }, 500);
+    });
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { this.estado = 'inicio'; toast(ERRORES_PEER['peer-unavailable']); this.soltar(); render(); return; }
+      toast(ERRORES_PEER[e.type] || 'Hubo un problema con la conexión.'); this.perdido();
+    });
+  },
+  recibir(d) {
+    if (!d || typeof d !== 'object') return;
+    if (d.t === 'estado') { this.sonando = d.sonando; render(); }
+    if (d.t === 'aviso') toast(d.texto);
+    if (d.t === 'efecto') { this.miEfecto = d.preset; render(); }
+    if (d.t === 'expulsado') { toast('La pantalla principal te desconectó.'); this.salir(); }
+  },
+  perdido() {
+    if (this.estado === 'inicio' || this.estado === 'reintentando') return;
+    this.estado = 'reintentando'; render();
+    this.intento++;
+    if (this.intento > 5) { this.estado = 'caido'; render(); return; }
+    setTimeout(() => { if (this.estado === 'reintentando') this.enlazar(); }, 1500 * this.intento);
+  },
+  silenciar(v) {
+    this.silenciado = v;
+    if (this.stream) this.stream.getAudioTracks().forEach(t => t.enabled = !v);
+    if (this.conn && this.conn.open) this.conn.send({ t: 'silencio', v });
+    render();
+  },
+  async ajustes() {
+    ls.set('karaoke-eco', this.eco ? '1' : '0'); ls.set('karaoke-ruido', this.ruido ? '1' : '0');
+    if (!this.stream) return;
+    try {
+      const nuevo = await navigator.mediaDevices.getUserMedia(this.constraints());
+      const track = nuevo.getAudioTracks()[0]; track.enabled = !this.silenciado;
+      const sender = this.call && this.call.peerConnection && this.call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'audio');
+      if (sender) await sender.replaceTrack(track);
+      this.stream.getTracks().forEach(t => t.stop());
+      this.stream = nuevo; this.medidor();
+      toast('Ajuste aplicado.');
+    } catch (e) { toast('No se pudo cambiar el ajuste del micrófono.'); }
+  },
+  medidor() {
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      this.ctx.resume();
+      const src = this.ctx.createMediaStreamSource(this.stream); const an = this.ctx.createAnalyser(); an.fftSize = 512; src.connect(an);
+      this.an = an; this.buf = new Float32Array(512);
+      if (!this.loop) { this.loop = true; const tick = () => { if (this.an) { this.an.getFloatTimeDomainData(this.buf); let s = 0; for (const v of this.buf) s += v * v; this.nivel = Math.max(this.nivel * .82, Math.min(1, Math.sqrt(s / this.buf.length) * 4)); const el = $('#miNivel'); if (el) el.style.width = (this.silenciado ? 0 : this.nivel * 100).toFixed(1) + '%'; } requestAnimationFrame(tick); }; tick(); }
+    } catch (e) {}
+  },
+  efecto(p) {
+    if (!PRESETS[p]) return;
+    if (!this.conn || !this.conn.open) { toast('Todavía no estás conectado.'); return; }
+    this.miEfecto = p; this.conn.send({ t: 'efecto', preset: p }); render();
+  },
+  pedir(url) {
+    if (!ytId(url)) { toast('Pega un enlace de YouTube.'); return false; }
+    if (!this.conn || !this.conn.open) { toast('Todavía no estás conectado.'); return false; }
+    this.conn.send({ t: 'cancion', url }); return true;
+  },
+  soltar() {
+    try { this.call && this.call.close(); } catch (e) {}
+    try { this.conn && this.conn.close(); } catch (e) {}
+    try { this.peer && this.peer.destroy(); } catch (e) {}
+    this.call = this.conn = this.peer = null;
+  },
+  salir() {
+    this.estado = 'inicio'; this.soltar();
+    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+    this.stream = null; this.an = null; render();
+  }
+};
+
+/* =========================================================
+   VISTAS
+   ========================================================= */
+const params = new URLSearchParams(location.search);
+let vista = params.get('sala') ? 'mic' : 'inicio';
+const salaUrl = code => location.origin + location.pathname + '?sala=' + code;
+
+function render() {
+  const app = $('#app');
+  if (vista === 'inicio') app.innerHTML = vInicio();
+  else if (vista === 'host') { app.innerHTML = vHost(); dibujarQR(); renderMics(); renderPista(); }
+  else app.innerHTML = vMic();
+}
+function vInicio() {
+  return `<div class="top"><div class="marquee">Noche de Karaoke</div></div>
+  <h1>Tu celular es el micrófono.</h1>
+  <p class="muted" style="max-width:36rem;font-size:1.1rem">Una computadora conectada a la bocina Bluetooth reúne las voces de todos los celulares y las mezcla con la pista de YouTube.</p>
+  <div class="grid g2" style="margin-top:1.4rem">
+    <button class="door" data-a="ser-host"><b>Pantalla principal</b><span>Úsalo en la computadora conectada a la bocina. Crea la sala y reproduce las pistas.</span></button>
+    <form class="panel" id="fUnir"><h2>Usar este celular como micrófono</h2>
+      <label class="lab" for="uCode">Código de la sala</label><input class="in code" id="uCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+      <button class="btn main" style="margin-top:.8rem;width:100%">Continuar</button></form>
+  </div>`;
+}
+function vHost() {
+  const h = Host;
+  if (!h.ctx) return `<div class="top"><div class="marquee">Noche de Karaoke</div><button class="btn sm" data-a="inicio">Volver</button></div>
+    <div class="panel" style="max-width:38rem"><h2>Antes de empezar</h2>
+      <p>Conecta esta computadora a la bocina Bluetooth y sube el volumen. Todo lo que suene aquí, las voces y la pista, saldrá por la bocina.</p>
+      <button class="btn main" data-a="arrancar">Abrir la sala</button></div>`;
+  const est = { lista: ['on', 'Sala abierta'], conectando: ['wait', 'Abriendo la sala…'], reconectando: ['wait', 'Reconectando…'], error: ['off', 'Sin conexión'] }[h.estado] || ['wait', ''];
+  return `<div class="top"><div class="marquee">Noche de Karaoke</div><span class="status"><i class="dot ${est[0]}"></i>${est[1]}</span></div>
+  <div class="grid host">
+    <div class="grid" style="align-content:start">
+      <section class="panel"><h2>La pista</h2>
+        <div class="player" id="yt"><div class="ph">Pega un enlace de YouTube para empezar.<br>También puedes reproducir la pista en otra pestaña: se mezcla sola.</div></div>
+        <form class="row" id="fPista" style="margin-top:.7rem;flex-wrap:nowrap"><input class="in" id="ytUrl" placeholder="Enlace de YouTube" autocomplete="off"><button class="btn main" name="ahora">Reproducir</button><button class="btn" type="button" data-a="encolar">A la lista</button></form>
+        <div id="pista"></div>
+      </section>
+      <section class="panel"><h2>Sonido</h2>
+        ${fx('voz', 'Voces', 0, 150)}${fx('pista', 'Pista', 0, 100)}
+        <p class="small muted" style="margin:.3rem 0 0">Los efectos de voz se eligen para cada micrófono, en su tarjeta.</p>
+        <p class="small dim" style="margin:.3rem 0 0">El volumen de la pista solo afecta al reproductor de esta página. Si la pista está en otra pestaña, ajústalo allí.</p>
+      </section>
+    </div>
+    <div class="grid" style="align-content:start">
+      <section class="panel"><h2>Conecta tu celular</h2>
+        <div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:1rem">
+          <div class="qr" id="qr">Cargando código QR…</div>
+          <div style="min-width:0"><p class="small muted" style="margin:0 0 .3rem">Escanea el código o abre la página y escribe:</p><div class="code">${esc(h.code)}</div>
+            <p class="link" style="margin:.5rem 0">${esc(salaUrl(h.code))}</p><button class="btn sm" data-a="copiar">Copiar enlace</button> <button class="btn sm" data-a="nueva-sala">Nueva sala</button></div>
+        </div></section>
+      <section class="panel"><div class="row between" style="margin-bottom:.6rem"><h2 style="margin:0">Micrófonos</h2><span class="small muted" id="micCount"></span></div><div class="mics" id="mics"></div></section>
+      <details class="tip"><summary>Consejos para que suene bien</summary>
+        <ul style="margin:.6rem 0 0;padding-left:1.1rem">
+          <li>Todos los celulares deben estar en la <b>misma red Wi‑Fi</b> que la computadora.</li>
+          <li>La bocina Bluetooth agrega un pequeño retraso: escucharás tu voz un instante después. Es normal. Con cable se nota menos.</li>
+          <li>Si se escucha un pitido, aleja los celulares de la bocina o baja «Voces».</li>
+          <li>Mantén esta página abierta y al frente. Si cierras la pestaña, se cae la sala.</li>
+        </ul></details>
+    </div>
+  </div>`;
+}
+function fx(k, label, min, max) { return `<div class="fx"><label for="fx-${k}">${label}</label><input type="range" id="fx-${k}" data-fx="${k}" min="${min}" max="${max}" value="${Host.fx[k]}"><output id="o-${k}">${Host.fx[k]}%</output></div>`; }
+const S = { abiertos: new Set() };
+function slider(m, k, label, min, max, suf) {
+  const v = m.efecto[k], txt = k === 'tono' ? (v > 0 ? '+' : '') + v : v + suf;
+  return `<div class="fx"><label for="${k}-${esc(m.id)}">${label}</label><input type="range" id="${k}-${esc(m.id)}" data-ef="${k}" data-id="${esc(m.id)}" min="${min}" max="${max}" value="${v}"><output>${txt}</output></div>`;
+}
+function renderMics() {
+  const el = $('#mics'); if (!el) return;
+  const ms = [...Host.mics.values()].filter(m => m.nodos || m.conn);
+  $('#micCount').textContent = ms.length ? ms.length + (ms.length === 1 ? ' conectado' : ' conectados') : '';
+  if (!ms.length) { el.innerHTML = '<div class="empty">Todavía no hay micrófonos. Escanea el código QR con un celular.</div>'; return; }
+  el.innerHTML = ms.map(m => `<div class="mic ${m.silenciado ? 'muted' : m.nodos ? 'live' : ''}">
+    <div class="av">${esc((m.nombre || '?').trim()[0] || '?').toUpperCase()}</div>
+    <div style="min-width:0"><div class="nm">${esc(m.nombre)}</div><div class="small ${m.silenciado ? '' : 'muted'}" style="${m.silenciado ? 'color:var(--rose)' : ''}">${!m.nodos ? 'Conectando audio…' : m.silenciado ? 'Silenciado desde su celular' : 'Activo'}</div></div>
+    <button class="btn sm" data-a="expulsar" data-id="${esc(m.id)}">Quitar</button>
+    <div class="ctl"><span class="small dim">Nivel</span><div class="meter"><i data-meter="${esc(m.id)}"></i></div><span></span>
+      <label class="small dim" for="v-${esc(m.id)}">Volumen</label><input type="range" id="v-${esc(m.id)}" data-vol="${esc(m.id)}" min="0" max="200" value="${m.vol}"><output class="small muted">${m.vol}%</output></div>
+    <div class="fxpick" style="grid-column:1/-1">${Object.entries(PRESETS).map(([k, p]) => `<button class="chip" data-a="preset" data-id="${esc(m.id)}" data-p="${k}" aria-pressed="${m.efecto.preset === k}">${p.n}</button>`).join('')}${m.efecto.preset === 'custom' ? '<span class="chip" aria-pressed="true">Personalizado</span>' : ''}</div>
+    <details class="fxmore" style="grid-column:1/-1" ${S.abiertos.has(m.id) ? 'open' : ''} data-det="${esc(m.id)}"><summary class="small">Ajustar a mano</summary>
+      ${slider(m, 'reverb', 'Reverb', 0, 100, '%')}${slider(m, 'eco', 'Eco', 0, 100, '%')}
+      ${Host.tonoOk ? slider(m, 'tono', 'Tono', -12, 12, '') : '<p class="small dim">Este navegador no permite cambiar el tono.</p>'}
+      <div class="fx"><label for="c-${esc(m.id)}">Color</label><select class="in" id="c-${esc(m.id)}" data-ef="color" data-id="${esc(m.id)}" style="padding:.35rem .5rem">${Object.entries(COLORES).map(([k, l]) => `<option value="${k}" ${m.efecto.color === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span></span></div>
+      <label class="small" style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" data-ef="robot" data-id="${esc(m.id)}" ${m.efecto.robot ? 'checked' : ''} style="accent-color:var(--bulb)"> Voz de robot</label>
+    </details>
+  </div>`).join('');
+}
+function renderPista() {
+  const el = $('#pista'); if (!el) return;
+  const c = Host.current;
+  el.innerHTML = `${c ? `<div class="row between" style="margin-top:.7rem"><div style="min-width:0"><div class="small dim">Sonando</div><div style="font-weight:600;overflow-wrap:anywhere">${esc(c.titulo)}</div>${c.por ? `<div class="small muted">Pedida por ${esc(c.por)}</div>` : ''}</div><button class="btn sm" data-a="siguiente">${Host.queue.length ? 'Siguiente' : 'Detener'}</button></div>` : ''}
+    ${Host.queue.length ? `<div class="small dim" style="margin-top:.8rem">A continuación</div><div class="queue">${Host.queue.map((q, i) => `<div class="q"><span class="n">${i + 1}</span><div style="min-width:0"><div class="t">${esc(q.titulo)}</div>${q.por ? `<div class="by">Pedida por ${esc(q.por)}</div>` : ''}</div><button class="btn sm" data-a="quitar-q" data-i="${i}" aria-label="Quitar de la lista">×</button></div>`).join('')}</div>` : ''}`;
+}
+function dibujarQR() {
+  const el = $('#qr'); if (!el) return;
+  if (!window.qrcode) { el.textContent = 'Escribe el código en el celular.'; return; }
+  try { const q = qrcode(0, 'M'); q.addData(salaUrl(Host.code)); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+  catch (e) { el.textContent = 'Escribe el código en el celular.'; }
+}
+function vMic() {
+  const M = Mic, code = (params.get('sala') || M.code || '').toUpperCase();
+  if (M.estado === 'inicio' || M.estado === 'permiso') {
+    return `<div class="phone"><div class="top"><div class="marquee">Noche de Karaoke</div><button class="btn sm" data-a="inicio">Volver</button></div>
+      <form class="panel" id="fMic"><h2>Micrófono</h2>
+        <label class="lab" for="mCode">Código de la sala</label><input class="in code" id="mCode" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(code)}" placeholder="ABCD">
+        <label class="lab" for="mName" style="margin-top:.8rem">Tu nombre</label><input class="in" id="mName" maxlength="24" autocomplete="nickname" value="${esc(ls.get('karaoke-nombre') || '')}" placeholder="Ej.: Laura">
+        <button class="btn main" style="margin-top:1rem;width:100%" ${M.estado === 'permiso' ? 'disabled' : ''}>${M.estado === 'permiso' ? 'Esperando permiso del micrófono…' : 'Conectar micrófono'}</button>
+        <p class="small dim" style="margin:.8rem 0 0">El celular te pedirá permiso para usar el micrófono. Debes estar en la misma red Wi‑Fi que la pantalla principal.</p>
+      </form></div>`;
+  }
+  const est = { conectado: ['on', 'Conectado a la sala ' + M.code], conectando: ['wait', 'Conectando…'], reintentando: ['wait', 'Reconectando…'], caido: ['off', 'Sin conexión'] }[M.estado] || ['wait', ''];
+  return `<div class="phone"><div class="top"><div class="marquee">${esc(M.nombre)}</div><span class="status"><i class="dot ${est[0]}"></i>${est[1]}</span></div>
+    ${M.estado === 'caido' ? `<div class="panel" style="margin-bottom:1rem"><p>No se pudo volver a conectar con la pantalla principal.</p><button class="btn main" data-a="reintentar">Intentar de nuevo</button></div>` : ''}
+    <button class="bigmic ${M.silenciado ? 'off' : ''}" data-a="mute" aria-pressed="${!M.silenciado}">${M.silenciado ? MIC_OFF_SVG : MIC_SVG}<span>${M.silenciado ? 'Silenciado' : 'Micrófono activo'}</span></button>
+    <div class="meter" style="height:.7rem;margin-bottom:1rem"><i id="miNivel"></i></div>
+    ${M.sonando ? `<div class="now" style="margin-bottom:1rem"><span class="dim small">Sonando</span><br>${esc(M.sonando)}</div>` : ''}
+    <div class="panel" style="margin-bottom:1rem"><h2>Efecto de voz</h2>
+      <div class="fxpick">${Object.entries(PRESETS).map(([k, p]) => `<button class="chip" data-a="mi-efecto" data-p="${k}" aria-pressed="${M.miEfecto === k}">${p.n}</button>`).join('')}${M.miEfecto === 'custom' ? '<span class="chip" aria-pressed="true">Personalizado</span>' : ''}</div>
+      <p class="small dim" style="margin:.5rem 0 0">Se aplica en la bocina. Quien maneja la pantalla principal también puede ajustarlo.</p></div>
+    <form class="panel" id="fPedir" style="margin-bottom:1rem"><h2>Pedir una canción</h2>
+      <div class="row" style="flex-wrap:nowrap"><input class="in" id="pUrl" placeholder="Enlace de YouTube" autocomplete="off"><button class="btn main">Pedir</button></div>
+      <p class="small dim" style="margin:.5rem 0 0">Busca la pista en YouTube, toca Compartir y Copiar enlace.</p></form>
+    <div class="panel"><h2>Ajustes</h2>
+      <label class="check"><input type="checkbox" id="cEco" ${M.eco ? 'checked' : ''}><span><b>Cancelar eco</b><br><span class="small muted">Evita que el micrófono recoja la bocina. Desactívalo si tu voz se corta.</span></span></label>
+      <label class="check"><input type="checkbox" id="cRuido" ${M.ruido ? 'checked' : ''}><span><b>Reducir ruido</b><br><span class="small muted">Quita ruido de fondo. Puede apagar un poco la voz.</span></span></label>
+      <button class="btn sm" data-a="salir-mic" style="margin-top:.6rem">Desconectar</button></div>
+    <p class="small dim" style="margin-top:1rem">Mantén esta pantalla abierta mientras cantas.</p></div>`;
+}
+
+/* =========================================================
+   EVENTOS
+   ========================================================= */
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const id = e.target.id;
+  if (id === 'fUnir') { const c = $('#uCode').value.toUpperCase().replace(/[^A-Z]/g, ''); vista = 'mic'; Mic.code = c; render(); return; }
+  if (id === 'fMic') {
+    const c = $('#mCode').value.toUpperCase().replace(/[^A-Z]/g, ''), n = $('#mName').value.trim().slice(0, 24);
+    if (c.length !== 4) { toast('El código tiene cuatro letras.'); return; }
+    if (!n) { toast('Escribe tu nombre.'); return; }
+    Mic.conectar(c, n); return;
+  }
+  if (id === 'fPista') {
+    const v = ytId($('#ytUrl').value); if (!v) { toast('Pega un enlace de YouTube válido.'); return; }
+    Host.agregar(v, null, true); $('#ytUrl').value = ''; return;
+  }
+  if (id === 'fPedir') { if (Mic.pedir($('#pUrl').value)) $('#pUrl').value = ''; }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  switch (b.dataset.a) {
+    case 'inicio': Mic.salir(); vista = 'inicio'; history.replaceState(null, '', location.pathname); render(); break;
+    case 'ser-host': vista = 'host'; render(); break;
+    case 'arrancar': Host.iniciar(); break;
+    case 'nueva-sala': Host.nuevaSala(); break;
+    case 'copiar': { const u = salaUrl(Host.code); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Enlace copiado.'), () => toast(u, 6000)); break; }
+    case 'encolar': { const v = ytId($('#ytUrl').value); if (!v) { toast('Pega un enlace de YouTube válido.'); break; } Host.agregar(v, null, false); $('#ytUrl').value = ''; break; }
+    case 'siguiente': Host.siguiente(); break;
+    case 'quitar-q': Host.queue.splice(Number(b.dataset.i), 1); renderPista(); Host.enviarEstado(); break;
+    case 'expulsar': Host.expulsar(b.dataset.id); break;
+    case 'preset': Host.cambiarEfecto(b.dataset.id, efectoDe(b.dataset.p)); break;
+    case 'mi-efecto': Mic.efecto(b.dataset.p); break;
+    case 'mute': Mic.silenciar(!Mic.silenciado); break;
+    case 'salir-mic': Mic.salir(); break;
+    case 'reintentar': Mic.intento = 0; Mic.estado = 'conectando'; Mic.enlazar(); break;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.fx) { Host.fx[t.dataset.fx] = Number(t.value); $('#o-' + t.dataset.fx).textContent = t.value + '%'; Host.aplicarFx(); }
+  if (t.dataset.ef && t.type === 'range') {
+    const k = t.dataset.ef, v = Number(t.value); t.nextElementSibling.textContent = k === 'tono' ? (v > 0 ? '+' : '') + v : v + '%';
+    const m = Host.mics.get(t.dataset.id); if (m) { m.efecto[k] = v; m.efecto.preset = 'custom'; Host.aplicarEfecto(m); clearTimeout(t._g); t._g = setTimeout(() => Host.cambiarEfecto(m.id, {}, false, true), 400); }
+  }
+  if (t.dataset.vol) { Host.volumen(t.dataset.vol, Number(t.value)); t.nextElementSibling.textContent = t.value + '%'; }
+});
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.det) { if (d.open) S.abiertos.add(d.dataset.det); else S.abiertos.delete(d.dataset.det); } }, true);
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.ef && t.type === 'range') { renderMics(); return; }
+  if (t.dataset && t.dataset.ef && t.type !== 'range') { const v = t.type === 'checkbox' ? t.checked : t.value; Host.cambiarEfecto(t.dataset.id, { [t.dataset.ef]: v, preset: 'custom' }); return; }
+  if (e.target.id === 'cEco') { Mic.eco = e.target.checked; Mic.ajustes(); }
+  if (e.target.id === 'cRuido') { Mic.ruido = e.target.checked; Mic.ajustes(); }
+});
+addEventListener('beforeunload', () => { try { Host.peer && Host.peer.destroy(); Mic.peer && Mic.peer.destroy(); } catch (e) {} });
+
+render();
+Host.medir();
+})();
+</script>
+</body>
+</html>
